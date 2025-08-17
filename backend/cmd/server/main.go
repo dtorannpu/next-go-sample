@@ -6,11 +6,14 @@ import (
 	"net/http"
 
 	"connectrpc.com/connect"
+	"github.com/rs/cors"
 	"golang.org/x/net/http2"
 	"golang.org/x/net/http2/h2c"
 
 	taskv1 "example/gen/task/v1"
 	"example/gen/task/v1/taskv1connect"
+
+	connectcors "connectrpc.com/cors"
 )
 
 type TaskServer struct{}
@@ -40,11 +43,21 @@ func (s *TaskServer) GetTask(
 	return res, nil
 }
 
+func withCORS(h http.Handler) http.Handler {
+	middleware := cors.New(cors.Options{
+		AllowedOrigins: []string{"http://localhost:3000"},
+		AllowedMethods: connectcors.AllowedMethods(),
+		AllowedHeaders: connectcors.AllowedHeaders(),
+		ExposedHeaders: connectcors.ExposedHeaders(),
+	})
+	return middleware.Handler(h)
+}
+
 func main() {
 	task := &TaskServer{}
 	mux := http.NewServeMux()
 	path, handler := taskv1connect.NewTaskServiceHandler(task)
-	mux.Handle(path, handler)
+	mux.Handle(path, withCORS(handler))
 	http.ListenAndServe(
 		"localhost:8080",
 		// Use h2c so we can serve HTTP/2 without TLS.
