@@ -1,6 +1,9 @@
 package main
 
 import (
+	"example/internal/infrastructure/db/gorm/entity"
+	"example/internal/infrastructure/db/gorm/repository"
+	"example/internal/service"
 	"log"
 	"net/http"
 	"os"
@@ -13,6 +16,8 @@ import (
 
 	"example/internal/interfaces/handler"
 
+	"example/internal/infrastructure/db/gorm"
+
 	"github.com/justinas/alice"
 )
 
@@ -24,7 +29,7 @@ func main() {
 
 	logger := zerolog.New(os.Stdout).With().
 		Timestamp().
-		Str("role", "task-service").
+		Str("role", "task-server").
 		Str("host", host).
 		Logger()
 
@@ -47,7 +52,16 @@ func main() {
 
 	c = c.Append(handler.Cors([]string{"http://localhost:3000"}))
 
-	path, taskHandler := handler.NewTaskHandler()
+	dsn := os.Getenv("DATABASE_DSN")
+	gormDB := gorm.NewGormDB(dsn)
+	err = gormDB.AutoMigrate(&entity.Task{})
+	if err != nil {
+		log.Fatal("Failed to db migration")
+		return
+	}
+	taskRepository := repository.NewTaskRepository(gormDB)
+	taskService := service.NewTaskService(taskRepository)
+	path, taskHandler := handler.NewTaskHandler(taskService)
 	taskHandler = c.Then(taskHandler)
 	mux := http.NewServeMux()
 	mux.Handle(path, taskHandler)

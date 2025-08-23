@@ -1,6 +1,7 @@
 package repository_test
 
 import (
+	"example/internal/domain"
 	"example/internal/domain/model"
 	"example/internal/infrastructure/db/gorm/entity"
 	"example/internal/infrastructure/db/gorm/repository"
@@ -66,7 +67,7 @@ func TestTaskRepository_FindByID_NotFound(t *testing.T) {
 
 	foundTask, err := repo.FindByID(999)
 
-	assert.Error(t, err)
+	assert.Equal(t, err, domain.ErrTaskNotFound)
 	assert.Nil(t, foundTask)
 }
 

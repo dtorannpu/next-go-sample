@@ -12,15 +12,15 @@ message CreateTaskRequest {
 }
 
 message CreateTaskResponse {
-  string taskId = 1;
+  uint64 taskId = 1;
 }
 
 message GetTaskRequest {
-  string taskId = 1;
+  uint64 taskId = 1;
 }
 
 message GetTaskResponse {
-  string taskId = 1;
+  uint64 taskId = 1;
   string title = 2;
   string description = 3;
 }

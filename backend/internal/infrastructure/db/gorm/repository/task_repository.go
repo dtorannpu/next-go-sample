@@ -1,6 +1,8 @@
 package repository
 
 import (
+	"errors"
+	"example/internal/domain"
 	"example/internal/domain/model"
 	domainRepo "example/internal/domain/repository"
 	"example/internal/infrastructure/db/gorm/entity"
@@ -28,19 +30,22 @@ func (r *taskRepository) Create(t *model.Task) (*model.Task, error) {
 	return t, nil
 }
 
-func (r *taskRepository) FindByID(id uint) (*model.Task, error) {
+func (r *taskRepository) FindByID(id uint64) (*model.Task, error) {
 	var e entity.Task
 	if err := r.db.First(&e, id).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, domain.ErrTaskNotFound
+		}
 		return nil, err
 	}
 	return &model.Task{ID: e.ID, Title: e.Title, Description: e.Description}, nil
 }
 
 func (r *taskRepository) Update(t *model.Task) error {
-	e := entity.Task{Model: gorm.Model{ID: t.ID}, Title: t.Title, Description: t.Description}
+	e := entity.Task{ID: t.ID, Model: gorm.Model{}, Title: t.Title, Description: t.Description}
 	return r.db.Save(&e).Error
 }
 
-func (r *taskRepository) Delete(id uint) error {
+func (r *taskRepository) Delete(id uint64) error {
 	return r.db.Delete(&entity.Task{}, id).Error
 }
