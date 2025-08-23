@@ -30,7 +30,7 @@ const CreateTask = () => {
         />
       </div>
       <div>
-        内容:{description}{" "}
+        内容:{description}
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
