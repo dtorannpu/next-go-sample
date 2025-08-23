@@ -22,11 +22,31 @@ const GetTask = () => {
 
   return (
     <div>
-      <div>タスクID:{taskId}</div>
-      <div>タイトル:{title}</div>
-      <div>内容:{description}</div>
       <div>
-        <button onClick={handleGet}>取得</button>
+        <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+          タスクID
+        </label>
+        {taskId}
+      </div>
+      <div>
+        <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+          タイトル
+        </label>
+        {title}
+      </div>
+      <div>
+        <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+          内容
+        </label>
+        {description}
+      </div>
+      <div>
+        <button
+          onClick={handleGet}
+          className="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm w-full sm:w-auto px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+        >
+          取得
+        </button>
       </div>
     </div>
   );
