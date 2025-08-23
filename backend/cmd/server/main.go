@@ -1,61 +1,20 @@
 package main
 
 import (
-	"context"
 	"log"
 	"net/http"
 	"os"
 	"time"
 
-	"connectrpc.com/connect"
-	"github.com/rs/cors"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/hlog"
 	"golang.org/x/net/http2"
 	"golang.org/x/net/http2/h2c"
 
-	taskv1 "example/gen/task/v1"
-	"example/gen/task/v1/taskv1connect"
+	"example/internal/interfaces/handler"
 
 	"github.com/justinas/alice"
-
-	connectcors "connectrpc.com/cors"
 )
-
-type TaskServer struct{}
-
-const (
-	HeaderApiVersion    = "x-task-api-version"
-	HeaderDeployVersion = "v1"
-)
-
-func (s *TaskServer) CreateTask(
-	ctx context.Context,
-	req *connect.Request[taskv1.CreateTaskRequest],
-) (*connect.Response[taskv1.CreateTaskResponse], error) {
-	res := connect.NewResponse(&taskv1.CreateTaskResponse{TaskId: "12345"})
-	res.Header().Set(HeaderApiVersion, HeaderDeployVersion)
-	return res, nil
-}
-
-func (s *TaskServer) GetTask(
-	ctx context.Context,
-	req *connect.Request[taskv1.GetTaskRequest],
-) (*connect.Response[taskv1.GetTaskResponse], error) {
-	res := connect.NewResponse(&taskv1.GetTaskResponse{TaskId: "12345", Title: "Sample Task", Description: "This is a sample task."})
-	res.Header().Set(HeaderApiVersion, HeaderDeployVersion)
-	return res, nil
-}
-
-func withCORS(h http.Handler) http.Handler {
-	middleware := cors.New(cors.Options{
-		AllowedOrigins: []string{"http://localhost:3000"},
-		AllowedMethods: connectcors.AllowedMethods(),
-		AllowedHeaders: connectcors.AllowedHeaders(),
-		ExposedHeaders: connectcors.ExposedHeaders(),
-	})
-	return middleware.Handler(h)
-}
 
 func main() {
 	host, err := os.Hostname()
@@ -86,13 +45,12 @@ func main() {
 	c = c.Append(hlog.RefererHandler("referer"))
 	c = c.Append(hlog.RequestIDHandler("req_id", "Request-Id"))
 
-	c = c.Append(withCORS)
+	c = c.Append(handler.Cors([]string{"http://localhost:3000"}))
 
-	task := &TaskServer{}
+	path, taskHandler := handler.NewTaskHandler()
+	taskHandler = c.Then(taskHandler)
 	mux := http.NewServeMux()
-	path, handler := taskv1connect.NewTaskServiceHandler(task)
-	handler = c.Then(handler)
-	mux.Handle(path, handler)
+	mux.Handle(path, taskHandler)
 
 	if err := http.ListenAndServe(
 		"localhost:8080",
