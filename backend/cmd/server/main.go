@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/rs/zerolog"
@@ -50,7 +51,14 @@ func main() {
 	c = c.Append(hlog.RefererHandler("referer"))
 	c = c.Append(hlog.RequestIDHandler("req_id", "Request-Id"))
 
-	c = c.Append(handler.Cors([]string{"http://localhost:3000"}))
+	allowedOrigins := os.Getenv("ALLOWED_ORIGINS")
+	if allowedOrigins != "" {
+		origins := strings.Split(allowedOrigins, ",")
+		for i := range origins {
+			origins[i] = strings.TrimSpace(origins[i])
+		}
+		c = c.Append(handler.Cors(origins))
+	}
 
 	dsn := os.Getenv("DATABASE_DSN")
 	gormDB := gorm.NewGormDB(dsn)
