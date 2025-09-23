@@ -75,3 +75,16 @@ func (s *taskServer) ListTasks(
 	res.Header().Set(HeaderApiVersion, HeaderDeployVersion)
 	return res, nil
 }
+
+func (s *taskServer) DeleteTask(
+	ctx context.Context,
+	req *connect.Request[taskv1.DeleteTaskRequest],
+) (*connect.Response[taskv1.DeleteTaskResponse], error) {
+	err := s.taskService.Delete(req.Msg.TaskId)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+	res := connect.NewResponse(&taskv1.DeleteTaskResponse{})
+	res.Header().Set(HeaderApiVersion, HeaderDeployVersion)
+	return res, nil
+}

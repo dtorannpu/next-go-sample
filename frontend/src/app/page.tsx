@@ -7,9 +7,23 @@ import { useEffect, useState } from "react";
 
 const Page = () => {
   const [data, setData] = useState<GetTaskResponse[]>([]);
-  const [loadingg, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [dataLoading, setDataLoading] = useState(false);
 
   const taskService = useClient(TaskService);
+
+  const hanndleDelete = async (id: bigint) => {
+    if (confirm(`タスクID ${id} を削除しますか？`)) {
+      setDataLoading(true);
+      try {
+        await taskService.deleteTask({ taskId: id });
+        const response = await taskService.listTasks({});
+        setData(response.tasks);
+      } finally {
+        setDataLoading(false);
+      }
+    }
+  };
 
   useEffect(() => {
     async function fetchTasks() {
@@ -20,11 +34,11 @@ const Page = () => {
     fetchTasks();
   }, []);
 
-  if (loadingg) return <p>Loading...</p>;
+  if (loading) return <p>Loading...</p>;
 
   return (
     <div>
-      <TaskGrid data={data} />
+      <TaskGrid data={data} onDelete={hanndleDelete} loading={dataLoading} />
     </div>
   );
 };

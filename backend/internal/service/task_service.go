@@ -24,3 +24,7 @@ func (s *TaskService) FindByID(id uint64) (*model.Task, error) {
 func (s *TaskService) List() ([]*model.Task, error) {
 	return s.taskRepo.List()
 }
+
+func (s *TaskService) Delete(id uint64) error {
+	return s.taskRepo.Delete(id)
+}
