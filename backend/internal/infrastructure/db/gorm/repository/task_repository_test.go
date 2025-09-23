@@ -112,3 +112,48 @@ func TestTaskRepository_Delete(t *testing.T) {
 	assert.Error(t, err)
 	assert.Nil(t, foundTask)
 }
+
+func TestTaskRepository_List(t *testing.T) {
+	db := setupTestDB(t)
+	repo := repository.NewTaskRepository(db)
+
+	// Test empty list
+	tasks, err := repo.List()
+	assert.NoError(t, err)
+	assert.Empty(t, tasks)
+
+	// Create test tasks
+	task1 := &model.Task{
+		Title:       "Task 1",
+		Description: "Description 1",
+	}
+	task2 := &model.Task{
+		Title:       "Task 2",
+		Description: "Description 2",
+	}
+
+	createdTask1, err := repo.Create(task1)
+	assert.NoError(t, err)
+	createdTask2, err := repo.Create(task2)
+	assert.NoError(t, err)
+
+	// Test list with tasks
+	tasks, err = repo.List()
+	assert.NoError(t, err)
+	assert.Len(t, tasks, 2)
+
+	// Verify task contents
+	taskIDs := make(map[uint64]bool)
+	for _, task := range tasks {
+		taskIDs[task.ID] = true
+		if task.ID == createdTask1.ID {
+			assert.Equal(t, "Task 1", task.Title)
+			assert.Equal(t, "Description 1", task.Description)
+		} else if task.ID == createdTask2.ID {
+			assert.Equal(t, "Task 2", task.Title)
+			assert.Equal(t, "Description 2", task.Description)
+		}
+	}
+	assert.True(t, taskIDs[createdTask1.ID])
+	assert.True(t, taskIDs[createdTask2.ID])
+}

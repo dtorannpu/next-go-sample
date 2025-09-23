@@ -5,7 +5,7 @@ import { useClient } from "@/hooks/useCleint";
 import { useState } from "react";
 
 const CreateTask = () => {
-  const [taskId, setTaskId] = useState("");
+  const [taskId, setTaskId] = useState<bigint>();
   const [title, setTtitle] = useState("");
   const [description, setDescription] = useState("");
   const taskService = useClient(TaskService);
