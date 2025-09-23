@@ -30,8 +30,16 @@ message ListTasksResponse {
     repeated GetTaskResponse tasks = 1; 
 }
 
+message DeleteTaskRequest {
+  uint64 task_id = 1;
+}
+
+message DeleteTaskResponse {
+}
+
 service TaskService {
   rpc CreateTask(CreateTaskRequest) returns (CreateTaskResponse);
   rpc GetTask(GetTaskRequest) returns (GetTaskResponse);
   rpc ListTasks(ListTasksRequest) returns (ListTasksResponse);
+  rpc DeleteTask(DeleteTaskRequest) returns (DeleteTaskResponse);
 }
