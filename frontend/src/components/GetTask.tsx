@@ -5,14 +5,14 @@ import { useClient } from "@/hooks/useCleint";
 import { useState } from "react";
 
 const GetTask = () => {
-  const [taskId, setTaskId] = useState("");
+  const [taskId, setTaskId] = useState<bigint>();
   const [title, setTtitle] = useState("");
   const [description, setDescription] = useState("");
   const taskService = useClient(TaskService);
 
   const handleGet = async () => {
     const response = await taskService.getTask({
-      taskId: "12345",
+      taskId: BigInt(12345),
     });
 
     setTaskId(response.taskId);

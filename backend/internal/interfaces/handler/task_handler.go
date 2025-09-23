@@ -58,3 +58,20 @@ func (s *taskServer) GetTask(
 	res.Header().Set(HeaderApiVersion, HeaderDeployVersion)
 	return res, nil
 }
+
+func (s *taskServer) ListTasks(
+	ctx context.Context,
+	req *connect.Request[taskv1.ListTasksRequest],
+) (*connect.Response[taskv1.ListTasksResponse], error) {
+	tasks, err := s.taskService.List()
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+	resTasks := make([]*taskv1.GetTaskResponse, len(tasks))
+	for i, t := range tasks {
+		resTasks[i] = &taskv1.GetTaskResponse{TaskId: t.ID, Title: t.Title, Description: t.Description}
+	}
+	res := connect.NewResponse(&taskv1.ListTasksResponse{Tasks: resTasks})
+	res.Header().Set(HeaderApiVersion, HeaderDeployVersion)
+	return res, nil
+}

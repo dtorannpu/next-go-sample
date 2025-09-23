@@ -7,4 +7,5 @@ type TaskRepository interface {
 	FindByID(id uint64) (*model.Task, error)
 	Update(task *model.Task) error
 	Delete(id uint64) error
+	List() ([]*model.Task, error)
 }

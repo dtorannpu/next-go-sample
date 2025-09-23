@@ -20,3 +20,7 @@ func (s *TaskService) Create(t *model.Task) (*model.Task, error) {
 func (s *TaskService) FindByID(id uint64) (*model.Task, error) {
 	return s.taskRepo.FindByID(id)
 }
+
+func (s *TaskService) List() ([]*model.Task, error) {
+	return s.taskRepo.List()
+}

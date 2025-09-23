@@ -49,3 +49,11 @@ func (r *taskRepository) Update(t *model.Task) error {
 func (r *taskRepository) Delete(id uint64) error {
 	return r.db.Delete(&entity.Task{}, id).Error
 }
+
+func (r *taskRepository) List() ([]*model.Task, error) {
+	var tasks []*model.Task
+	if err := r.db.Find(&tasks).Error; err != nil {
+		return nil, err
+	}
+	return tasks, nil
+}
